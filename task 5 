@@ -1,0 +1,123 @@
+// Exercise 1: Create a Simple Promise
+
+function flipCoin() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (Math.random() > 0.5) {
+        resolve("Heads");
+      } else {
+        reject("Tails");
+      }
+    }, 1000);
+  });
+}
+
+// Exercise 2: Chaining Promises
+
+function doubleAfter1Second(number) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(number * 2);
+    }, 1000);
+  });
+}
+doubleAfter1Second(5)
+  .then((result) => doubleAfter1Second(result))
+  .then((result) => doubleAfter1Second(result))
+  .then((result) => doubleAfter1Second(result))
+  .then((finalResult) => console.log(finalResult));
+
+//  Exercise 3
+
+function doubleAfter1Second(number) {
+  return new Promise((resolve, reject) => {
+    if (typeof number !== "number") {
+      reject("Input must be a number");
+    } else {
+      setTimeout(() => {
+        resolve(number * 2);
+      }, 1000);
+    }
+  });
+}
+doubleAfter1Second("hello")
+  .then((result) => console.log(result))
+  .catch((error) => console.error("Error:", error));
+
+//. Exercise 4
+
+doubleAfter1Second(5)
+  .then((result) => console.log(result))
+  .catch((error) => console.error("Error:", error))
+  .finally(() => console.log("Done!"));
+
+// Exercise 5
+
+async function calculateWithAsyncAwait() {
+  const a = await doubleAfter1Second(5);
+  const b = await doubleAfter1Second(a);
+  const c = await doubleAfter1Second(b);
+  const d = await doubleAfter1Second(c);
+  console.log(d);
+}
+calculateWithAsyncAwait();
+
+//.  Exercise 6
+async function calculateWithTryCatch(input) {
+  try {
+    const a = await doubleAfter1Second(input);
+    const b = await doubleAfter1Second(a);
+    const c = await doubleAfter1Second(b);
+    const d = await doubleAfter1Second(c);
+    console.log(d);
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}
+
+calculateWithTryCatch("hello");
+
+// Exercise 7
+
+async function processTasksSequential(tasks) {
+  const results = [];
+  for (const task of tasks) {
+    const res = await doubleAfter1Second(task);
+    results.push(res);
+  }
+  return results;
+}
+async function processTasksParallel(tasks) {
+  const promises = tasks.map((task) => doubleAfter1Second(task));
+  return await Promise.all(promises);
+}
+processTasksSequential([5, 10, 20]).then(console.log);
+processTasksParallel([5, 10, 20]).then(console.log);
+
+//Exercise 8
+
+function fetchUserData(id) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (id < 0) {
+        reject("Network Error");
+      } else {
+        resolve({ id: id, name: "User", age: 25 });
+      }
+    }, 2000);
+  });
+}
+
+/// Exercise 9
+
+async function fetchMultipleUsers(ids) {
+  const users = [];
+  for (const id of ids) {
+    const user = await fetchUserData(id);
+    console.log(user);
+    users.push(user);
+  }
+  return users;
+}
+
+fetchMultipleUsers([1, 2, 3]);
